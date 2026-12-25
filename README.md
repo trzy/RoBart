@@ -1,5 +1,7 @@
 # RoBart: Autonomous LLM-controlled robot using iPhone
 *Copyright 2024-2026 Bart Trzynadlowski*
+**[Sổ tay chế tạo RoBart trên GitHub Pages](https://cryptofundsasia-code.github.io/RoBart/)** · [Mã trang](docs/index.html)
+
 > **Bản thử nghiệm trên giá kê bánh** · [Hướng dẫn iOS, WebRTC và kiểm thử](docs/ROBART-VI.md) · [Giao diện LAN](docs/teleop/RoBartLAN.html)
 > Nhánh này khóa motor khi khởi động. Đọc hướng dẫn trước khi dùng các lệnh từ tài liệu gốc bên dưới.
 
