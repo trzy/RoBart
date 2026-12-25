@@ -1,5 +1,8 @@
 # RoBart: Autonomous LLM-controlled robot using iPhone
 *Copyright 2024-2026 Bart Trzynadlowski*
+> **Bản thử nghiệm trên giá kê bánh** · [Hướng dẫn iOS, WebRTC và kiểm thử](docs/ROBART-VI.md) · [Giao diện LAN](docs/teleop/RoBartLAN.html)
+> Nhánh này khóa motor khi khởi động. Đọc hướng dẫn trước khi dùng các lệnh từ tài liệu gốc bên dưới.
+
 
 **What if you could put your brain in a robot body?** Okay, okay, that's not possible, but what if you could put Claude or GPT-4 in a robot body? And not just any robot body but a robot body based on a salvaged hoverboard and an iPhone Pro for compute and sensors? That's exactly what I did. Read on, human!
 

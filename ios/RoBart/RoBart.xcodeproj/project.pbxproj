@@ -79,6 +79,7 @@
 		CCA9A0FC2C62D35E00B0401C /* RoBartApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A0FB2C62D35E00B0401C /* RoBartApp.swift */; };
 		CCA9A0FE2C62D35E00B0401C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A0FD2C62D35E00B0401C /* ContentView.swift */; };
 		CCA9A1002C62D35F00B0401C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CCA9A0FF2C62D35F00B0401C /* Assets.xcassets */; };
+		DDA9A1002C62D35F00B0401C /* RoBartLAN.html in Resources */ = {isa = PBXBuildFile; fileRef = DDA9A0FF2C62D35F00B0401C /* RoBartLAN.html */; };
 		CCA9A1032C62D35F00B0401C /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CCA9A1022C62D35F00B0401C /* Preview Assets.xcassets */; };
 		CCA9A10B2C62D73500B0401C /* ARSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A10A2C62D73500B0401C /* ARSessionManager.swift */; };
 		CCA9A10D2C62D77A00B0401C /* MotionEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A10C2C62D77A00B0401C /* MotionEstimator.swift */; };
@@ -94,6 +95,7 @@
 		CCA9A1252C62DBE900B0401C /* TriangleShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A1242C62DBE900B0401C /* TriangleShape.swift */; };
 		CCA9A1272C62DBFB00B0401C /* PerMotorControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A1262C62DBFB00B0401C /* PerMotorControlView.swift */; };
 		CCA9A12A2C62E05700B0401C /* HoverboardController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A1292C62E05700B0401C /* HoverboardController.swift */; };
+		DDA9A12A2C62E05700B0401C /* Teleop.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA9A1292C62E05700B0401C /* Teleop.swift */; };
 		CCA9A12F2C62E0B300B0401C /* AsyncBluetoothManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A12E2C62E0B300B0401C /* AsyncBluetoothManager.swift */; };
 		CCA9A1312C62E12400B0401C /* SimpleBinaryCodable.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A1302C62E12400B0401C /* SimpleBinaryCodable.swift */; };
 		CCA9A1332C62E18700B0401C /* SimpleBinaryEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA9A1322C62E18700B0401C /* SimpleBinaryEncoder.swift */; };
@@ -279,6 +281,7 @@
 		CCA9A0FB2C62D35E00B0401C /* RoBartApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoBartApp.swift; sourceTree = "<group>"; };
 		CCA9A0FD2C62D35E00B0401C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		CCA9A0FF2C62D35F00B0401C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DDA9A0FF2C62D35F00B0401C /* RoBartLAN.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = ../../docs/teleop/RoBartLAN.html; sourceTree = SOURCE_ROOT; };
 		CCA9A1022C62D35F00B0401C /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		CCA9A10A2C62D73500B0401C /* ARSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARSessionManager.swift; sourceTree = "<group>"; };
 		CCA9A10C2C62D77A00B0401C /* MotionEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionEstimator.swift; sourceTree = "<group>"; };
@@ -294,6 +297,7 @@
 		CCA9A1242C62DBE900B0401C /* TriangleShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriangleShape.swift; sourceTree = "<group>"; };
 		CCA9A1262C62DBFB00B0401C /* PerMotorControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerMotorControlView.swift; sourceTree = "<group>"; };
 		CCA9A1292C62E05700B0401C /* HoverboardController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverboardController.swift; sourceTree = "<group>"; };
+		DDA9A1292C62E05700B0401C /* Teleop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Teleop.swift; sourceTree = "<group>"; };
 		CCA9A12E2C62E0B300B0401C /* AsyncBluetoothManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncBluetoothManager.swift; sourceTree = "<group>"; };
 		CCA9A1302C62E12400B0401C /* SimpleBinaryCodable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleBinaryCodable.swift; sourceTree = "<group>"; };
 		CCA9A1322C62E18700B0401C /* SimpleBinaryEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleBinaryEncoder.swift; sourceTree = "<group>"; };
@@ -574,6 +578,7 @@
 				CC38DE362C7CECC4003EEBDE /* Settings.swift */,
 				CCA3B9362C8EC40E00F15F9F /* RoBart-Bridging-Header.h */,
 				CCA9A0FF2C62D35F00B0401C /* Assets.xcassets */,
+				DDA9A0FF2C62D35F00B0401C /* RoBartLAN.html */,
 				CCA9A1012C62D35F00B0401C /* Preview Content */,
 			);
 			path = RoBart;
@@ -660,6 +665,7 @@
 			isa = PBXGroup;
 			children = (
 				CCA9A1292C62E05700B0401C /* HoverboardController.swift */,
+				DDA9A1292C62E05700B0401C /* Teleop.swift */,
 				CCA9A13A2C62E36800B0401C /* HoverboardMessages.swift */,
 				CC7C1CBE2C7A66BC003BFA0B /* PID.swift */,
 			);
@@ -1100,6 +1106,7 @@
 			files = (
 				CCA9A1032C62D35F00B0401C /* Preview Assets.xcassets in Resources */,
 				CCA9A1002C62D35F00B0401C /* Assets.xcassets in Resources */,
+				DDA9A1002C62D35F00B0401C /* RoBartLAN.html in Resources */,
 				CC2AA5E42C7C070B00A8DE67 /* angular_velocity_kitchen_floor.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1175,6 +1182,7 @@
 				CCA3B9352C8EA2D300F15F9F /* Calibration.swift in Sources */,
 				CCA9A1232C62DB4600B0401C /* OnTouch.swift in Sources */,
 				CCA9A12A2C62E05700B0401C /* HoverboardController.swift in Sources */,
+				DDA9A12A2C62E05700B0401C /* Teleop.swift in Sources */,
 				CC26CF812CA20F2E00ACC82E /* DetectHumans.swift in Sources */,
 				CCA9A1122C62D81900B0401C /* HexDump.swift in Sources */,
 				CC2AA5E02C7C010800A8DE67 /* Interpolator.swift in Sources */,

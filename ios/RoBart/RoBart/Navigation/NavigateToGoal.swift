@@ -29,54 +29,29 @@
 import Foundation
 
 func navigateToGoal(position goal: Vector3) async throws {
-    // Keep trying to reach the goal
-    var rescan = true
-    var originalPath: [Vector3]?
-    while !reachedGoal(goal) {
-        if rescan {
-            // Take a look around so ARKit can analyze the environment
-            try await scan360()
-        }
-
-        // Obtain new waypoints if needed. If unable, try to rescan unless we already have.
-        let currentPosition = ARSessionManager.shared.transform.position
-        if originalPath == nil {
-            originalPath = await updatePath(to: goal, from: currentPosition)
-        }
-        guard let path = originalPath else {
-            if rescan {
-                // Already scanned this iteration, no path found. Must abort.
-                break
-            } else {
-                rescan = true
-                continue
-            }
-        }
-        rescan = false
+    defer { HoverboardController.send(.drive(leftThrottle: 0, rightThrottle: 0)) }
+    let board = HoverboardController.shared
+    guard await MainActor.run(body: { board.mode == .local }) else { return }
+    // Refresh the map before each segment. Do not scan blindly or reuse a stale route.
+    for _ in 0..<24 {
         try Task.checkCancellation()
-
-        // Drive to next waypoint
-        guard let nextPosition = path.first else {
-            HoverboardController.shared.send(.drive(leftThrottle: 0, rightThrottle: 0))
-            break
+        let current = ARSessionManager.shared.transform.position
+        if (goal - current).xzProjected.magnitude <= board.positionGoalTolerance { return }
+        guard let path = await updatePath(to: goal), !path.isEmpty else { return }
+        try Task.checkCancellation()
+        let next = path.dropFirst().first ?? goal
+        let accepted = await MainActor.run { () -> Bool in
+            guard board.mode == .local else { return false }
+            board.send(.driveTo(position: next))
+            return board.isMoving
         }
-        log("Driving to: \(nextPosition), steps remaining: \(path.count)")
-        HoverboardController.shared.send(.driveTo(position: nextPosition))
-        try await Task.sleep(timeout: .seconds(10), while: { HoverboardController.shared.isMoving })
-//        try await Task.sleep(for: .seconds(1))
-//        break
-        originalPath!.removeFirst()  // next
-        log("At: \(ARSessionManager.shared.transform.position.xzProjected)")
-
+        guard accepted else { return }
+        try await Task.sleep(timeout: .seconds(10), while: { board.isMoving })
+        guard !board.isMoving, await MainActor.run(body: { board.mode == .local }) else { return }
     }
 }
 
-fileprivate func reachedGoal(_ goal: Vector3) -> Bool {
-    let currentPosition = ARSessionManager.shared.transform.position
-    return (goal - currentPosition).magnitude <= HoverboardController.shared.positionGoalTolerance
-}
-
-fileprivate func updatePath(to goal: Vector3, from startPosition: Vector3) async -> [Vector3]? {
+fileprivate func updatePath(to goal: Vector3) async -> [Vector3]? {
     // Update occupancy
     let succeeded = await NavigationController.shared.updateOccupancy()
     if !succeeded {
@@ -86,9 +61,10 @@ fileprivate func updatePath(to goal: Vector3, from startPosition: Vector3) async
     // Compute path
     var timer = Util.Stopwatch()
     timer.start()
-    let from = ARSessionManager.shared.transform.position;
+    let from = ARSessionManager.shared.transform.position
     let to = goal
-    let robotRadius = 0.5 * max(Calibration.robotBounds.x, Calibration.robotBounds.z)
+    let bounds = Calibration.robotBounds
+    let robotRadius = 0.5 * sqrt(bounds.x * bounds.x + bounds.z * bounds.z)
     let pathCells = findPath(NavigationController.shared.occupancy, from, to, robotRadius)
 
     // Convert path to positions

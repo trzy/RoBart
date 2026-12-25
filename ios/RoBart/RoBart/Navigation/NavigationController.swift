@@ -91,6 +91,7 @@ class NavigationController {
     /// Attempts to stop the currently-running navigation task. Because tasks are cooperative,
     /// there is no guarantee when or whether this will stop the task.
     func stopNavigation() {
+        _nextCommand = nil
         _currentTask?.cancel()
     }
 

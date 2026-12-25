@@ -46,11 +46,16 @@ class PID {
     }
 
     func update(deltaTime dt: Float, error: Float) -> Float {
+        guard dt.isFinite, dt > 0, dt <= 0.25, error.isFinite else {
+            reset()
+            return 0
+        }
         if _prevError == nil {
             _prevError = error
         }
-        _integralError = _integralError + dt * error
+        _integralError = min(100, max(-100, _integralError + dt * error))
         let derivativeError = (error - _prevError!) / dt
+        _prevError = error
         output = self.gains.Kp * error + self.gains.Ki * _integralError + self.gains.Kd * derivativeError
         return output
     }

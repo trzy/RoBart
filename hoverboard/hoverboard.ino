@@ -25,6 +25,7 @@
 #include "nRF52_PWM.h"  // nrF52_PWM package
 #include "messages.hpp"
 #include "cooperative_task.hpp"
+#include "MotorLimits.hpp"
 #include "bluetooth.hpp"
 #include <algorithm>
 #include <cmath>
@@ -186,8 +187,7 @@ static void init_motors()
 
   pinMode(PIN_LEFT_STOP, OUTPUT);
   pinMode(PIN_RIGHT_STOP, OUTPUT);
-  stop(Left, false);
-  stop(Right, false);
+  cut_motor_power();
 }
 
 
@@ -197,8 +197,6 @@ static void init_motors()
  Cut the motors after a certain period of inactivity (i.e., incoming control messages).
 ***************************************************************************************************/
 
-static bool s_watchdog_enabled = true;
-static unsigned long s_watchdog_milliseconds = 2000;
 static unsigned long s_watchdog_last_message_received_at = 0;
 
 /*
@@ -210,30 +208,15 @@ static void reset_watchdog_timeout()
   s_watchdog_last_message_received_at = millis();
 }
 
-static void update_watchdog_settings(const watchdog_message *msg)
-{
-  s_watchdog_enabled = msg->watchdog_enabled != 0;
-  double max_millis = double(std::numeric_limits<unsigned long>::max());
-  double millis = std::min(msg->watchdog_seconds * 1e3, max_millis);  // clamp to max
-  s_watchdog_milliseconds = (unsigned long) millis;                   // convert to integer
-  reset_watchdog_timeout();
-  Serial.printf("Watchdog settings updated: enabled=%d, milliseconds=%d\n", s_watchdog_enabled, s_watchdog_milliseconds);
-}
 
 /*
  * Checks for watchdog timeout and cuts motor power if necessary. Call this periodically.
  */
 static void watchdog_tick()
 {
-  if (!s_watchdog_enabled)
-  {
-    return;
-  }
-
   static bool printed_message = false;
   unsigned long now = millis();
-  unsigned long millis_since_last_message = now - s_watchdog_last_message_received_at;
-  if (millis_since_last_message >= s_watchdog_milliseconds)
+  if (MotorLimits::expired(now, s_watchdog_last_message_received_at))
   {
     cut_motor_power();
     if (!printed_message)
@@ -273,6 +256,7 @@ static void on_peripheral_disconnect(uint16_t connection_handle, uint8_t reason)
 
 static void on_received(uint16_t connection_handle, BLECharacteristic *characteristic, uint8_t *data, uint16_t length)
 {
+  if (length < 8) { cut_motor_power(); return; }
   if (length >= 8)
   {
     uint32_t message_length = *reinterpret_cast<uint32_t *>(&data[0]);
@@ -280,6 +264,7 @@ static void on_received(uint16_t connection_handle, BLECharacteristic *character
 
     if (message_length != length)
     {
+      cut_motor_power();
       Serial.printf("Error: Received %d bytes but message header says %d bytes\n", length, message_length);
       return;
     }
@@ -301,35 +286,19 @@ static void on_received(uint16_t connection_handle, BLECharacteristic *character
       break;
 
     case WatchdogMessage:
-      if (length == sizeof(watchdog_message))
-      {
-        const watchdog_message *msg = reinterpret_cast<const watchdog_message *>(data);
-        update_watchdog_settings(msg);
-      }
-      else
-      {
-        Serial.printf("Error: watchdog_message has incorrect length (%d)\n", length);
-      }
-      break;
-
     case PWMMessage:
-      if (length == sizeof(pwm_message))
-      {
-        const pwm_message *msg = reinterpret_cast<const pwm_message *>(data);
-        s_pwm_frequency = float(msg->pwm_frequency);
-        Serial.printf("PWM frequency: %d Hz\n", msg->pwm_frequency);
-      }
-      else
-      {
-        Serial.printf("Error: pwm_message has incorrect length (%d)\n", length);
-      }
+      // No remote changes to safety settings or PWM frequency.
       break;
-
     case MotorMessage:
       if (length == sizeof(motor_message))
       {
         const motor_message *msg = reinterpret_cast<const motor_message *>(data);
-        const float epsilon = 1e-3f;
+        if (!s_connected || !MotorLimits::valid(msg->left_motor_throttle) ||
+            !MotorLimits::valid(msg->right_motor_throttle))
+        {
+          cut_motor_power();
+          return;
+        }
         bool left_forward = msg->left_motor_throttle >= 0;
         float left_magnitude = fabs(msg->left_motor_throttle);
         bool left_stopped = left_magnitude < 1e-3f;
@@ -348,6 +317,7 @@ static void on_received(uint16_t connection_handle, BLECharacteristic *character
       }
       else
       {
+        cut_motor_power();
         Serial.printf("Error: motor_message has incorrect length (%d)\n", length);
       }
       break;

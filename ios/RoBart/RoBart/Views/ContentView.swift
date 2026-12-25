@@ -26,6 +26,8 @@ import RealityKit
 import SwiftUI
 
 struct ContentView: View {
+    @ObservedObject private var board = HoverboardController.shared
+    @State private var showingPilot = false
     @ObservedObject private var _settings = Settings.shared
     @ObservedObject private var _brain = Brain.shared
     @State private var _cursor: Entity?
@@ -107,7 +109,20 @@ struct ContentView: View {
                         Spacer()
                     }
                 }
+                if _settings.role == .robot {
+                    VStack {
+                        Text(board.status).font(.caption)
+                        HStack {
+                            Button("Mở iOS / AI") { board.arm(.local) }
+                                .disabled(board.mode != .locked)
+                            Button("WebRTC") { board.lockMotion(); showingPilot = true }
+                            Button("DỪNG", action: stopHoverboard).tint(.red)
+                        }.buttonStyle(.borderedProminent)
+                    }.padding(8).background(.regularMaterial).cornerRadius(14)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                }
             }
+            .sheet(isPresented: $showingPilot) { TeleopPanel() }
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     NavigationLink {
@@ -163,6 +178,8 @@ struct ContentView: View {
     }
 
     private func handleRemoteAnchor(_ anchor: ARAnchor) {
+        // Legacy collaborative anchors have no freshness/authorization token.
+        #if ROBART_LAB_ANCHORS
         if anchor.name == "Drive Here" {
             // Drive to anchor received from remote without using navigation
             log("Driving to remote anchor")
@@ -173,6 +190,7 @@ struct ContentView: View {
             NavigationController.shared.run(.navigate(to: anchor.transform.position))
             ARSessionManager.shared.session?.remove(anchor: anchor)
         }
+        #endif
     }
 
     private func getCursor(in scene: RealityKit.Scene) -> Entity {
@@ -205,6 +223,10 @@ struct ContentView: View {
     private func stopHoverboard() {
         if Settings.shared.role == .robot {
             // We are the robot: stop immediately
+            _followingPersonTask?.cancel()
+            _followingPersonTask = nil
+            _brain.enabled = false
+            board.lockMotion()
             _client.stopRobot()
         } else {
             // Send to robot

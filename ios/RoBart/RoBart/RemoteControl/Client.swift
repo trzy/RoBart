@@ -43,9 +43,11 @@ class Client: ObservableObject {
             self?.handlePeerMessage(received.data, from: received.peerID)
         }
 
+        #if ROBART_LAB_TCP
         _task = Task {
             await runTask()
         }
+        #endif
     }
 
     func send(_ message: JSONMessage) {
@@ -77,10 +79,11 @@ class Client: ObservableObject {
 
     private func handlePeerMessage(_ data: Data, from peerID: MCPeerID) {
         if let msg = PeerMotorMessage.deserialize(from: data) {
-            log("Received motor message from peer")
-            HoverboardController.send(.drive(leftThrottle: msg.leftMotorThrottle, rightThrottle: msg.rightMotorThrottle))
+            // Legacy peer packets carry no freshness token. Only accept stops.
+            if msg.leftMotorThrottle == 0 && msg.rightMotorThrottle == 0 { stopRobot() }
         } else if let _ = PeerStopMessage.deserialize(from: data) {
             log("Received stop message from peer")
+            HoverboardController.shared.lockMotion()
             stopRobot()
         } else if let msg = PeerOccupancyMessage.deserialize(from: data) {
             log("Received occupancy map message from peer")
